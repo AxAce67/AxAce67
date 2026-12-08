@@ -14,6 +14,8 @@ A high school student in Tokyo. I build websites and Discord bots, and run my ow
 ### Running
 
 - **[aki.sh](https://aki.sh)** — ポートフォリオ · Portfolio
+- **[Seeqk](https://seeqk.com)** — 投票で機能が決まっていく SNS · A social network shaped by votes
+- **[CraftMCP](https://craftmcp.aki.sh)** — AI に Minecraft サーバーを安全に作らせ、管理させる · Minecraft servers managed by AI assistants
 - **[net.aki.sh](https://net.aki.sh)** — IP・DNS・メールの設定を調べるツール · Network checks
 - **[dns.aki.sh](https://dns.aki.sh)** — 誰でも使える DNS（DoH · DoT · DoQ）· Public resolver
 - **[NTP / NTS](https://ntp-jp.aki.sh)** — 大阪・シンガポール・フェニックスの公開時刻サーバー · Public time servers
