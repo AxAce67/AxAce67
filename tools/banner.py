@@ -19,11 +19,10 @@ W, H = 1280, 400
 
 # where the servers are (same coordinates as aki.sh/servers)
 CITIES = [
-    ("Tokyo", 35.68, 139.69, 3, "left-up"),
+    ("Tokyo", 35.68, 139.69, 4, "left-up"),
     ("Osaka", 34.69, 135.5, 1, "left"),
-    ("Singapore", 1.35, 103.82, 1, "right"),
-    ("Bishkek", 42.87, 74.59, 1, "right"),
-    ("Stockholm", 59.33, 18.07, 1, "right"),
+    ("Singapore", 1.35, 103.82, 2, "right"),
+    ("Amsterdam", 52.37, 4.9, 1, "right"),
     ("Phoenix", 33.45, -112.07, 1, "right"),
 ]
 

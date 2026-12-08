@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
-  <img alt="Aki — 好きなものを作る。それだけ。Servers in Tokyo, Osaka, Singapore, Bishkek, Stockholm and Phoenix." src="assets/banner-light.png" width="100%">
+  <img alt="Aki — 好きなものを作る。それだけ。Servers in Tokyo, Osaka, Singapore, Amsterdam and Phoenix." src="assets/banner-light.png" width="100%">
 </picture>
 
 東京に住む高校1年生です。Web サイトや Discord Bot を作ったり、自分のサーバーを動かしたりしています。<br>
