@@ -1,111 +1,42 @@
-"""Renders the profile README banner (assets/banner-dark.png, assets/banner-light.png).
+"""Builds the README banner (assets/banner-{dark,light}.svg): my name, with colours that
+keep flowing through the letters, and beside it my motto and the address of my site.
 
-The banner is drawn as HTML and captured with Playwright so the Geist fonts and
-the dotted world map look exactly like aki.sh. Backgrounds are transparent so the
-image sits on GitHub's own page colour; only the ink colours differ per theme.
+The letters are Geist, the font of aki.sh. A README image cannot fetch a font, so the
+file carries its own copy. People who ask for less motion get the colours standing still.
 
-    cp ~/portfolio/node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2 \
-       ~/portfolio/node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2 tools/
-    ~/.local/share/stack-diagram/venv/bin/python tools/banner.py
+    python3 tools/banner.py            # PORTFOLIO=~/portfolio by default
 """
-import json
+import base64
+import os
 import pathlib
 
-from playwright.sync_api import sync_playwright
+OUT = pathlib.Path(__file__).resolve().parent.parent / "assets"
+FONT = pathlib.Path(os.environ.get("PORTFOLIO", pathlib.Path.home() / "portfolio")) / "node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2"
+W, H = 1280, 206
+WAVE, SECONDS = 560, 4  # length of one run through the colours, and how long it takes to pass
 
-HERE = pathlib.Path(__file__).parent
-OUT = HERE.parent / "assets"
-W, H = 1280, 400
-
-# where the servers are (same coordinates as aki.sh/servers)
-CITIES = [
-    ("Tokyo", 35.68, 139.69, 4, "left-up"),
-    ("Osaka", 34.69, 135.5, 1, "left"),
-    ("Singapore", 1.35, 103.82, 2, "right"),
-    ("Amsterdam", 52.37, 4.9, 1, "right"),
-    ("Phoenix", 33.45, -112.07, 1, "right"),
-]
-
+# text, quiet text, the colours in order (the last one leads back to the first)
 THEMES = {
-    "dark": {"ink": "#f0f6fc", "muted": "#9198a1", "faint": "#3d444d", "dot": "#2a3038", "pin": "#3fb950", "ring": "rgba(63,185,80,.28)"},
-    "light": {"ink": "#1f2328", "muted": "#59636e", "faint": "#d1d9e0", "dot": "#d6dbe1", "pin": "#1a7f37", "ring": "rgba(26,127,55,.2)"},
+    "dark": ("#f0f6fc", "#9198a1", ["#ffc24a", "#ff6a2c", "#ff2f6d", "#ff6a2c"]),
+    "light": ("#1f2328", "#59636e", ["#ffa51f", "#f4511e", "#e01e5a", "#f4511e"]),
 }
 
 
-def map_svg(t: dict) -> str:
-    g = json.loads((HERE / "worlddots.json").read_text())
-    cols, rows, lat_top = g["cols"], g["rows"], g["latTop"]
-    cell = 5.9
-    deg = 360 / cols
-    dots = []
-    for r, row in enumerate(g["data"]):
-        bits = "".join(bin(int(h, 16))[2:].zfill(4) for h in row)
-        for c in range(cols):
-            if bits[c] == "1":
-                dots.append(f'<circle cx="{c * cell + cell / 2:.1f}" cy="{r * cell + cell / 2:.1f}" r="1.3"/>')
-    pins = []
-    for name, lat, lon, n, side in CITIES:
-        x = (lon + 180) / deg * cell
-        y = (lat_top - lat) / deg * cell
-        nudge = {"Tokyo": 6, "Osaka": -6}.get(name, 0)
-        x += nudge
-        label = f"{name}" + (f" ×{n}" if n > 1 else "")
-        if side == "left-up":  # above the pin (Tokyo sits at the map's right edge)
-            tx, ty, anchor = x + 4, y - 15, "middle"
-        else:
-            anchor, dx = ("start", 12) if side == "right" else ("end", -12)
-            tx, ty = x + dx, y + 5
-        pins.append(
-            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="9" fill="{t["ring"]}"/>'
-            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4.6" fill="{t["pin"]}"/>'
-            f'<text x="{tx:.1f}" y="{ty:.1f}" text-anchor="{anchor}" class="lbl">{label}</text>'
-        )
-    w, h = cols * cell, rows * cell
-    return (
-        f'<svg viewBox="0 0 {w:.0f} {h:.0f}" width="{w:.0f}" height="{h:.0f}">'
-        f'<g fill="{t["dot"]}">{"".join(dots)}</g>{"".join(pins)}</svg>'
-    )
-
-
-def page(t: dict) -> str:
-    return f"""<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face {{ font-family: Geist; src: url(geist-latin-wght-normal.woff2); font-weight: 100 900; }}
-@font-face {{ font-family: GeistMono; src: url(geist-mono-latin-wght-normal.woff2); font-weight: 100 900; }}
-html, body {{ margin: 0; background: transparent; }}
-.b {{ position: relative; width: {W}px; height: {H}px; overflow: hidden;
-      font-family: Geist, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif; color: {t["ink"]}; }}
-.map {{ position: absolute; right: 70px; top: 40px; }}
-.map .lbl {{ font: 500 15px GeistMono, monospace; fill: {t["muted"]}; letter-spacing: .02em; }}
-.text {{ position: absolute; left: 56px; top: 118px; }}
-.name {{ font-size: 108px; font-weight: 700; letter-spacing: -.045em; line-height: 1; margin: 0 0 22px; }}
-.tag {{ font-size: 27px; font-weight: 500; letter-spacing: .02em; }}
-</style></head><body><div class="b">
-  <div class="map">{map_svg(t)}</div>
-  <div class="text">
-    <div class="name">Aki</div>
-    <div class="tag">好きなものを作る。それだけ。</div>
-  </div>
-</div></body></html>"""
-
-
-def main() -> None:
-    OUT.mkdir(exist_ok=True)
-    with sync_playwright() as p:
-        b = p.chromium.launch()
-        for name, t in THEMES.items():
-            html = HERE / f"_banner-{name}.html"
-            html.write_text(page(t))
-            pg = b.new_page(viewport={"width": W, "height": H}, device_scale_factor=2)
-            pg.goto(html.as_uri())
-            pg.wait_for_timeout(400)
-            pg.locator(".b").screenshot(path=str(OUT / f"banner-{name}.png"), omit_background=True)
-            html.unlink()
-            pg.close()
-        b.close()
-    for name in THEMES:
-        f = OUT / f"banner-{name}.png"
-        print(f.name, f.stat().st_size // 1024, "KB")
+def build(ink: str, muted: str, colors: list[str]) -> str:
+    font = base64.b64encode(FONT.read_bytes()).decode()
+    stops = "".join(f'<stop offset="{i / len(colors):.2f}" stop-color="{c}"/>' for i, c in enumerate([*colors, colors[0]]))
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}"><style>
+@font-face{{font-family:Geist;font-weight:100 900;src:url(data:font/woff2;base64,{font}) format("woff2")}}
+.name{{font:700 256px Geist,sans-serif;letter-spacing:-.05em}}.site{{font:500 40px Geist,sans-serif;letter-spacing:-.01em}}
+.tag{{font:600 40px -apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans JP','Yu Gothic UI',Meiryo,sans-serif}}
+.flow{{animation:flow {SECONDS}s linear infinite}}@keyframes flow{{to{{transform:translateX({WAVE}px)}}}}
+@media (prefers-reduced-motion:reduce){{.flow{{animation:none}}}}
+</style><defs><clipPath id="name"><text x="-2" y="194" class="name">Aki</text></clipPath>
+<linearGradient id="colors" gradientUnits="userSpaceOnUse" x2="{WAVE}" spreadMethod="repeat">{stops}</linearGradient></defs>
+<g clip-path="url(#name)"><g class="flow"><path d="M-{WAVE + 200} 0H{WAVE}V{H}H-{WAVE + 200}z" fill="url(#colors)"/></g></g>
+<text x="412" y="190" class="tag" fill="{ink}">好きなものを作る。それだけ。</text><text x="413" y="128" class="site" fill="{muted}">aki.sh</text></svg>"""
 
 
 if __name__ == "__main__":
-    main()
+    for name, theme in THEMES.items():
+        (OUT / f"banner-{name}.svg").write_text(build(*theme))

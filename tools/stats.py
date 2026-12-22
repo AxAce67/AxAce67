@@ -9,7 +9,8 @@ Run by .github/workflows/stats.yml once a day. Locally:
     GITHUB_TOKEN=$(gh auth token) python3 tools/stats.py
 
 Standard library only. The cards are plain SVG with system fonts (images in a
-README cannot load web fonts), coloured like the banner.
+README cannot load web fonts), coloured like the banner. Bars grow once when the
+card is first shown; without animation they simply stand there.
 """
 import datetime as dt
 import json
@@ -74,13 +75,21 @@ def fetch() -> dict:
     return user
 
 
+MOTION = (
+    "<style>@keyframes up{from{transform:scaleY(0)}}@keyframes right{from{transform:scaleX(0)}}@keyframes show{from{opacity:0}}"
+    ".up{transform-box:fill-box;transform-origin:bottom;animation:up .7s cubic-bezier(.2,.8,.2,1) both}"
+    ".right{transform-origin:28px 0;animation:right 1.1s cubic-bezier(.2,.8,.2,1) both}.show{animation:show .4s both}"
+    "@media (prefers-reduced-motion:reduce){.up,.right,.show{animation:none}}</style>"
+)
+
+
 def card(t: dict, height: int, title: str, right: str, inner: str) -> str:
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{height}" viewBox="0 0 {W} {height}">'
         f'<rect x=".5" y=".5" width="{W - 1}" height="{height - 1}" rx="12" fill="none" stroke="{t["line"]}"/>'
         f'<text x="28" y="40" font-family="{MONO}" font-size="13" letter-spacing="1.2" fill="{t["muted"]}">{escape(title)}</text>'
         f'<text x="{W - 28}" y="40" text-anchor="end" font-family="{MONO}" font-size="13" fill="{t["muted"]}">{escape(right)}</text>'
-        f"{inner}</svg>"
+        f"{MOTION}{inner}</svg>"
     )
 
 
@@ -111,12 +120,12 @@ def activity(user: dict, t: dict) -> str:
         h = max(3, c / peak * h_max) if c else 3
         x = x0 + i * (bw + gap)
         bars.append(
-            f'<rect x="{x:.1f}" y="{y_base - h:.1f}" width="{bw:.1f}" height="{h:.1f}" rx="2" fill="{t["bar"] if c else t["bar0"]}">'
+            f'<rect x="{x:.1f}" y="{y_base - h:.1f}" width="{bw:.1f}" height="{h:.1f}" rx="2" fill="{t["bar"] if c else t["bar0"]}" class="up" style="animation-delay:{i * .025:.3f}s">'
             f'<title>{days[i]["date"]}: {c}</title></rect>'
         )
         if c:  # the count above each bar: hover titles do not work in a README image
             bars.append(
-                f'<text x="{x + bw / 2:.1f}" y="{y_base - h - 5:.1f}" text-anchor="middle" font-family="{MONO}" font-size="10.5" fill="{t["muted"]}">{c}</text>'
+                f'<text x="{x + bw / 2:.1f}" y="{y_base - h - 5:.1f}" text-anchor="middle" font-family="{MONO}" font-size="10.5" fill="{t["muted"]}" class="show" style="animation-delay:{.45 + i * .025:.3f}s">{c}</text>'
             )
     stats = (
         f'<text x="28" y="76" font-family="{SANS}" font-size="26" font-weight="600" fill="{t["ink"]}">{total30:,}'
@@ -169,7 +178,7 @@ def languages(user: dict, t: dict) -> str:
         )
     rows = (len(parts) + 3) // 4
     height = 108 + rows * 28 + 8
-    inner = f"<defs>{clip}</defs><g clip-path=\"url(#r)\">{''.join(segs)}</g>{''.join(legend)}"
+    inner = f"<defs>{clip}</defs><g clip-path=\"url(#r)\">{segs[0]}<g class=\"right\">{''.join(segs[1:])}</g></g>{''.join(legend)}"
     return card(t, height, "LANGUAGES", scope, inner)
 
 
