@@ -10,7 +10,7 @@ A high school student in Tokyo. I build websites and Discord bots, and run my ow
 [![X](https://img.shields.io/badge/@real__Aki-000000?style=flat-square&logo=x&logoColor=white)](https://x.com/real_Aki)
 ![Discord @xaki67](https://img.shields.io/badge/@xaki67-5865F2?style=flat-square&logo=discord&logoColor=white)
 [![Email](https://img.shields.io/badge/hello@aki.sh-0a66c2?style=flat-square&logo=maildotru&logoColor=white)](mailto:hello@aki.sh)
-![Profile views](https://shelf.aki.sh/views.svg)
+![Profile views](https://aki.sh/views.svg)
 
 ### Running
 
